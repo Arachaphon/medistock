@@ -1,7 +1,8 @@
 import QRCode from 'qrcode'
 import { useState } from 'react'
 import { parseQr, type QrData } from '../domain/qr.ts'
-import { scanQr } from '../liff.ts'
+import { canScanWithLine, scanWithLine } from '../liff.ts'
+import CameraScanner from './CameraScanner.tsx'
 
 export function QrSvg({ text }: { text: string }) {
   const { size, data } = QRCode.create(text, { errorCorrectionLevel: 'M' }).modules
@@ -19,22 +20,31 @@ export function QrSvg({ text }: { text: string }) {
   )
 }
 
-/** Reads a lot sticker with the camera through LINE. */
+/** Reads a lot sticker with LINE's reader inside the LINE app, otherwise with the browser's camera. */
 export default function ScanButton({ label = 'สแกน QR', onScan }: { label?: string; onScan: (data: QrData) => void }) {
   const [busy, setBusy] = useState(false)
+  const [camera, setCamera] = useState(false)
   const [error, setError] = useState('')
+
+  const read = (text: string) => {
+    const data = parseQr(text)
+    if (data) onScan(data)
+    else setError('QR นี้ไม่ใช่สติกเกอร์ของ MediStock')
+  }
 
   const scan = async () => {
     setBusy(true)
     setError('')
     try {
-      const text = await scanQr()
-      const data = text ? parseQr(text) : null
-      if (data) onScan(data)
-      else if (text) setError('QR นี้ไม่ใช่สติกเกอร์ของ MediStock')
+      if (await canScanWithLine()) {
+        const text = await scanWithLine()
+        if (text) read(text)
+      } else {
+        setCamera(true)
+      }
     } catch (cause) {
-      console.warn('Scan failed', cause)
-      setError('เปิดกล้องไม่ได้ ให้เปิดแอปใน LINE หรือค้นหาและเลือกจากรายการแทน')
+      console.warn('LINE scan failed', cause)
+      setCamera(true)
     }
     setBusy(false)
   }
@@ -51,6 +61,15 @@ export default function ScanButton({ label = 'สแกน QR', onScan }: { labe
         <div className="alert error" role="alert">
           {error}
         </div>
+      )}
+      {camera && (
+        <CameraScanner
+          onClose={() => setCamera(false)}
+          onResult={(text) => {
+            setCamera(false)
+            read(text)
+          }}
+        />
       )}
     </>
   )

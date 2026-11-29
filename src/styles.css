@@ -640,6 +640,15 @@ section[data-tier] {
   flex-shrink: 0;
 }
 
+.camera video {
+  width: 100%;
+  min-height: 0;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 14px;
+  background: #000;
+}
+
 .qr {
   width: 62px;
   height: 62px;

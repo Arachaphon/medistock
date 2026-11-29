@@ -2,8 +2,19 @@ import type { ExpiryItem } from './domain/types.ts'
 
 const TIMEOUT_MS = 4000
 
+/** True inside the LINE app when its QR reader can be used. */
+export async function canScanWithLine(): Promise<boolean> {
+  try {
+    const { default: liff } = await import('@line/liff')
+    return liff.isInClient() && liff.isApiAvailable('scanCodeV2')
+  } catch {
+    // Not initialised, so LINE's reader is not an option.
+    return false
+  }
+}
+
 /** Opens the LINE QR reader. Returns null if nothing was read. */
-export async function scanQr(): Promise<string | null> {
+export async function scanWithLine(): Promise<string | null> {
   const { default: liff } = await import('@line/liff')
   const result = await liff.scanCodeV2()
   return result.value
