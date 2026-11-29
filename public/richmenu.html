@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MediStock Rich Menu</title>
+    <style>
+      body { font-family: 'Leelawadee UI', 'Segoe UI', sans-serif; text-align: center; padding: 16px; }
+      canvas { width: 100%; max-width: 625px; border: 1px solid #d9e6f2; }
+      a { display: inline-block; margin: 16px; padding: 12px 28px; border-radius: 12px; background: #0b3f99; color: #fff; text-decoration: none; }
+    </style>
+  </head>
+  <body>
+    <p>รูป rich menu ขนาด 2500×1686: ด้านบน 1 ปุ่ม ด้านล่าง 3 ปุ่ม</p>
+    <canvas width="2500" height="1686"></canvas>
+    <br />
+    <a download="medistock-richmenu.png">ดาวน์โหลด PNG</a>
+    <script>
+      const canvas = document.querySelector('canvas')
+      const g = canvas.getContext('2d')
+      const NAVY = '#0b3f99'
+      const TEAL = '#00b5bd'
+
+      function box(x, y, w, h, r, fill, stroke) {
+        g.beginPath()
+        g.roundRect(x, y, w, h, r)
+        g.fillStyle = fill
+        g.fill()
+        if (stroke) {
+          g.strokeStyle = stroke
+          g.lineWidth = 6
+          g.stroke()
+        }
+      }
+
+      function label(content, x, y, size, color) {
+        g.font = `bold ${size}px 'Leelawadee UI', 'Noto Sans Thai', 'Segoe UI', sans-serif`
+        g.fillStyle = color
+        g.textAlign = 'center'
+        g.textBaseline = 'middle'
+        g.fillText(content, x, y)
+      }
+
+      function draw(logo) {
+        box(0, 0, 2500, 1686, 0, '#eef9fb')
+
+        // Top banner
+        box(30, 30, 2440, 783, 60, '#ffffff', TEAL)
+        const height = 690
+        g.drawImage(logo, 130, 76, (logo.width * height) / logo.height, height)
+        label('MEDISTOCK', 1640, 220, 190, NAVY)
+        label('ระบบจัดการสต็อกเวชภัณฑ์', 1640, 390, 92, TEAL)
+        box(1090, 520, 1100, 200, 100, NAVY)
+        label('เข้าสู่เว็บไซต์  →', 1640, 622, 100, '#ffffff')
+
+        const tiles = [
+          ['รับเข้า', 'RECEIVE', 'M12 3v12m0 0l-5-5m5 5l5-5M4 21h16'],
+          ['เบิก', 'ISSUE', 'M12 15V3m0 0L7 8m5-5l5 5M4 21h16'],
+          ['รายงาน', 'DASHBOARD', 'M5 21V10m7 11V3m7 18v-7'],
+        ]
+        tiles.forEach(([name, tag, icon], i) => {
+          const width = 2500 / 3
+          const x = i * width
+          const middle = x + width / 2
+          box(x + 30, 873, width - 60, 783, 60, '#ffffff', TEAL)
+          g.save()
+          g.translate(middle - 156, 930)
+          g.scale(13, 13)
+          g.strokeStyle = NAVY
+          g.lineWidth = 2
+          g.lineCap = 'round'
+          g.lineJoin = 'round'
+          g.stroke(new Path2D(icon))
+          g.restore()
+          label(name, middle, 1350, 120, NAVY)
+          box(x + 110, 1470, width - 220, 130, 65, NAVY)
+          label(tag, middle, 1537, 68, '#ffffff')
+        })
+        document.querySelector('a').href = canvas.toDataURL('image/png')
+      }
+
+      const logo = new Image()
+      logo.src = 'logo-mark.png'
+      Promise.all([logo.decode(), document.fonts.ready]).then(() => draw(logo))
+    </script>
+  </body>
+</html>

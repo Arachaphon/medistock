@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>รายงานจำนวนสถานพยาบาล จังหวัดเชียงใหม่</title>
+<style>
+  :root {
+    --bg: #f7f7f5; --surface: #ffffff; --text: #1f2328; --muted: #5f6670;
+    --border: #e3e3df; --accent: #1a6b5c; --warn-bg: #fff7e6; --warn-border: #e8b04a;
+    --bar: #9fcfc4;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16181b; --surface: #1f2226; --text: #e6e6e3; --muted: #a0a6ad;
+      --border: #33373c; --accent: #5cc2ad; --warn-bg: #2b2414; --warn-border: #a37a2c;
+      --bar: #2f6b5f;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: "Sarabun", "Noto Sans Thai", "Leelawadee UI", Tahoma, sans-serif;
+    line-height: 1.6;
+  }
+  main { max-width: 980px; margin: 0 auto; padding: 40px 20px 64px; }
+  header h1 { margin: 0 0 4px; font-size: 1.8rem; }
+  header p { margin: 0; color: var(--muted); }
+  h2 { font-size: 1.2rem; margin: 40px 0 12px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 16px; margin-top: 28px; }
+  .tile { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; }
+  .tile .label { color: var(--muted); font-size: 0.95rem; }
+  .tile .value { font-size: 2.1rem; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .tile .unit { font-size: 1rem; font-weight: 400; color: var(--muted); margin-left: 4px; }
+  .tile .prev { font-size: 0.85rem; color: var(--muted); }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  th, td { padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+  th { font-weight: 600; color: var(--muted); font-size: 0.92rem; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr:last-child td { border-bottom: none; }
+  tr.total td { font-weight: 700; background: color-mix(in srgb, var(--accent) 8%, transparent); }
+  td.bar { width: 22%; }
+  .bar-fill { height: 10px; border-radius: 3px; background: var(--bar); }
+  .note { background: var(--warn-bg); border-left: 4px solid var(--warn-border); border-radius: 6px; padding: 14px 18px; margin-bottom: 12px; }
+  .note strong { display: block; margin-bottom: 2px; }
+  .source-line { color: var(--muted); font-size: 0.9rem; margin-top: 8px; }
+  ul.sources { padding-left: 20px; }
+  ul.sources li { margin-bottom: 6px; }
+  a { color: var(--accent); }
+  footer { margin-top: 48px; color: var(--muted); font-size: 0.9rem; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>จำนวนสถานพยาบาลในจังหวัดเชียงใหม่</h1>
+    <p>ข้อมูลปีงบประมาณ 2567 · ตาราง 5.5 ในรายงานสถิติจังหวัดเชียงใหม่ พ.ศ. 2568 (สำนักงานสถิติจังหวัดเชียงใหม่ เผยแพร่ปี 2568) ข้อมูลต้นทางจากสำนักงานสาธารณสุขจังหวัดเชียงใหม่ · ตรวจเมื่อ 28 พ.ย. 2569</p>
+  </header>
+
+  <section class="tiles" aria-label="ตัวเลขสำคัญ">
+    <div class="tile"><div class="label">คลินิกทุกประเภท</div><div class="value">1,448<span class="unit">แห่ง</span></div><div class="prev">ปี 2566: 1,396</div></div>
+    <div class="tile"><div class="label">รพ.สต.</div><div class="value">186<span class="unit">แห่ง</span></div><div class="prev">ปี 2566: 272</div></div>
+    <div class="tile"><div class="label">โรงพยาบาลรัฐ</div><div class="value">37<span class="unit">แห่ง</span></div><div class="prev">ปี 2566: 29</div></div>
+    <div class="tile"><div class="label">โรงพยาบาลเอกชน</div><div class="value">17<span class="unit">แห่ง</span></div><div class="prev">ปี 2566: 14</div></div>
+    <div class="tile"><div class="label">ศูนย์บริการสาธารณสุข</div><div class="value">141<span class="unit">แห่ง</span></div><div class="prev">ปี 2566: 10</div></div>
+  </section>
+
+  <h2>แยกรายอำเภอ (ปีงบประมาณ 2567)</h2>
+  <figure style="margin:0">
+    <img src="table-5-5-fy2567.png" alt="ตาราง 5.5 สถานพยาบาล จำแนกตามประเภทและอำเภอ ปีงบประมาณ 2567" style="width:100%;height:auto;background:#fff;border:1px solid var(--border);border-radius:10px">
+  </figure>
+  <p class="source-line">ที่มา: ตาราง 5.5 สถานพยาบาล จำแนกตามประเภท และอำเภอ ปีงบประมาณ 2567 (หน้า 99 ของ PDF) ต้นทาง: สำนักงานสาธารณสุขจังหวัดเชียงใหม่</p>
+
+  <h2>หมายเหตุ</h2>
+  <div class="note">
+    <strong>ผลรวมรายอำเภอไม่ตรงกับยอดรวมที่พิมพ์ในตารางต้นทาง</strong>
+    คลินิกรวมตรง (1,448) แต่ รพ.สต. รวมจากรายอำเภอได้ 184 (ยอดพิมพ์ 186) และศูนย์บริการฯ รวมได้ 148 (ยอดพิมพ์ 141) ตารางรายอำเภอด้านบนคัดลอกตามค่าที่อ่านจากต้นทาง ใช้ยอดพิมพ์เป็นหลัก
+  </div>
+  <div class="note">
+    <strong>"คลินิก" คือคลินิกทุกประเภท</strong>
+    ตารางต้นทางไม่ได้แยกคลินิกเอกชนออกมา แต่คลินิกที่ขึ้นทะเบียนตาม พ.ร.บ.สถานพยาบาล เกือบทั้งหมดเป็นของเอกชน
+  </div>
+  <div class="note">
+    <strong>รพ.สต. ลดลงจาก 272 เป็น 186 แห่ง</strong>
+    รายงานไม่ได้ระบุสาเหตุ ข้อมูลข่าวเรื่องการถ่ายโอน รพ.สต. ไป อบจ. อาจเกี่ยวข้อง แต่ยังไม่ได้ยืนยันจากเอกสารราชการ
+  </div>
+  <div class="note">
+    <strong>โรงพยาบาลรัฐนับรวมโรงพยาบาลรัฐวิสาหกิจ องค์การอิสระ และเทศบาล</strong>
+    ไม่นับโรงพยาบาลเฉพาะทาง
+  </div>
+
+  <h2>แหล่งที่มา (เว็บไซต์ราชการ)</h2>
+  <ul class="sources">
+    <li><strong>แหล่งหลัก:</strong> <a href="2568_compressed.pdf">รายงานสถิติจังหวัดเชียงใหม่ พ.ศ. 2568 (ไฟล์ 2568_compressed.pdf ตาราง 5.5 หน้า 99 ข้อมูลปีงบประมาณ 2567)</a></li>
+    <li><a href="https://chiangmai.nso.go.th/reports-publications/provincial-statistics-report/%E0%B8%A3%E0%B8%B2%E0%B8%A2%E0%B8%87%E0%B8%B2%E0%B8%99%E0%B8%AA%E0%B8%96%E0%B8%B4%E0%B8%95%E0%B8%B4%E0%B8%88%E0%B8%B1%E0%B8%87%E0%B8%AB%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B9%80%E0%B8%8A%E0%B8%B5%E0%B8%A2%E0%B8%87%E0%B9%83%E0%B8%AB%E0%B8%A1%E0%B9%88-%E0%B8%9E-%E0%B8%A8-2568.html">รายงานสถิติจังหวัดเชียงใหม่ พ.ศ. 2568 – สำนักงานสถิติจังหวัดเชียงใหม่ (หน้ารายงาน)</a></li>
+    <li><a href="https://chiangmai.nso.go.th/reports-publications/provincial-statistics-report.html">สำนักงานสถิติจังหวัดเชียงใหม่ – หน้ารวมรายงานสถิติจังหวัด</a></li>
+    <li><a href="https://chiangmai.nso.go.th/images/2025/SPB2567-50-%2008-11-67_compressed.pdf">รายงานสถิติจังหวัดเชียงใหม่ พ.ศ. 2567 (PDF, ข้อมูลปี 2566)</a></li>
+  </ul>
+
+  <footer>ตัวเลขยอดรวมตรวจจากตาราง 5.5 ฉบับ พ.ศ. 2568 (ไฟล์ 2568_compressed.pdf) แล้ว</footer>
+</main>
+</body>
+</html>
