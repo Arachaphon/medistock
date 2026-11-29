@@ -8,7 +8,7 @@ export function loadState(): State {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (raw) {
       const saved = JSON.parse(raw) as State
-      if (saved.version === 4 && Array.isArray(saved.skus) && Array.isArray(saved.lots) && Array.isArray(saved.messages)) return saved
+      if (saved.version === 4 && Array.isArray(saved.skus) && Array.isArray(saved.lots)) return saved
     }
   } catch {
     // Unreadable or blocked storage falls back to the seed data.

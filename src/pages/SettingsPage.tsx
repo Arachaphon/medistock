@@ -1,14 +1,14 @@
 import ConfirmButton from '../components/ConfirmButton.tsx'
-import { isStockStaff, roleOf } from '../domain/permissions.ts'
+import { roleOf } from '../domain/permissions.ts'
 import { createSeedState, OWNER } from '../domain/seed.ts'
 import type { StaffRole } from '../domain/types.ts'
-import { setRecipient, setRole } from '../domain/users.ts'
+import { setRole } from '../domain/users.ts'
 import type { PageProps } from './props.ts'
 
 export default function SettingsPage({ state, setState, notify }: PageProps) {
   return (
     <>
-      <h2>ตั้งค่าสิทธิ์และผู้รับแจ้งเตือน</h2>
+      <h2>ตั้งค่าสิทธิ์</h2>
       <p className="hint">เห็นเฉพาะ "เจ้าของ" · ทุกคนสลับชื่อได้ จึงยังไม่ใช่ระบบสิทธิ์จริง</p>
       <ul className="list">
         {state.users.map((u) => (
@@ -31,19 +31,6 @@ export default function SettingsPage({ state, setState, notify }: PageProps) {
                   <option value="manager">ผู้จัดการสต็อก</option>
                   <option value="issuer">เบิกอย่างเดียว</option>
                 </select>
-              </label>
-            )}
-            {isStockStaff(state, u) && (
-              <label className="check">
-                <input
-                  type="checkbox"
-                  checked={state.recipients.includes(u)}
-                  onChange={(e) => {
-                    const selected = e.target.checked
-                    setState((s) => setRecipient(s, u, selected))
-                  }}
-                />
-                รับแจ้งเตือนในแชตจำลอง
               </label>
             )}
           </li>

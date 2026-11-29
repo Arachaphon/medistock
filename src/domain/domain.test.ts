@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
 import { addSku, removeLot, removeSku } from './catalog.ts'
-import { runDailyRound, visibleMessages } from './alerts.ts'
 import { parseDeepLink } from './deeplink.ts'
 import { roleOf } from './permissions.ts'
 import { formatQr, parseQr, QR_SET } from './qr.ts'
@@ -20,7 +19,7 @@ import {
   writeOffExpired,
 } from './stock.ts'
 import type { Result, State } from './types.ts'
-import { chooseUser, setRecipient, setRole } from './users.ts'
+import { chooseUser, setRole } from './users.ts'
 
 // The seed data is written around this day.
 vi.hoisted(() => {
@@ -168,52 +167,6 @@ describe('status', () => {
   })
 })
 
-describe('alerts', () => {
-  const lowSkus = (state: State) => runDailyRound(state).sent[0].low.items.map((i) => i.sku)
-
-  it('#16 sends one card with all current items every round', () => {
-    const first = runDailyRound(seed())
-    expect(first.sent.map((m) => m.kind)).toEqual(['daily'])
-    expect(lowSkus(first.state)).toEqual(['MED-003', 'MED-009', 'MED-014'])
-    expect(runDailyRound(first.state).state.messages).toHaveLength(2)
-    expect(lowSkus(put(first.state, 'MED-014', 'L014A', '2027-04-30', 8))).toEqual(['MED-003', 'MED-009'])
-  })
-
-  it('#25 limits each section to 5 items ordered by code and counts them all', () => {
-    const state = take(take(take(seed(), 'MED-001', 6), 'MED-004', 16), 'MED-005', 51)
-    const [card] = runDailyRound(state).sent
-    expect(card.low.items.map((i) => i.sku)).toEqual(['MED-001', 'MED-003', 'MED-004', 'MED-005', 'MED-009'])
-    expect(card.low.total).toBe(6)
-  })
-
-  it('#14 #15 lists near-expiry and expired lots in separate sections', () => {
-    const [card] = runDailyRound(take(seed(), 'MED-001', 6)).sent
-    expect(card.low.items.find((i) => i.sku === 'MED-001')).toMatchObject({ usable: 19, reorderPoint: 20 })
-    expect(card.near.items.map((i) => i.lot)).toEqual(['L006A', 'L009A', 'L010A'])
-    expect(card.expired.items.map((i) => i.lot)).toEqual(['L011A'])
-  })
-
-  it('#22 #26 shows messages only to selected recipients of that message', () => {
-    const sent = runDailyRound(seed()).state
-    expect(visibleMessages(sent)).toHaveLength(1)
-    expect(visibleMessages(chooseUser(sent, 'พนักงาน A'))).toHaveLength(0)
-    const addedLater = setRecipient(sent, 'พนักงาน A', true)
-    expect(visibleMessages(chooseUser(addedLater, 'พนักงาน A'))).toHaveLength(0)
-    const unticked = setRecipient(sent, OWNER, false)
-    expect(visibleMessages(unticked)).toHaveLength(0)
-  })
-
-  it('sends nothing when nobody receives it', () => {
-    const none = setRecipient(seed(), OWNER, false)
-    expect(runDailyRound(none).state).toBe(none)
-  })
-
-  it('lets only the owner change recipients', () => {
-    const staff = chooseUser(seed(), 'พนักงาน A')
-    expect(setRecipient(staff, 'พนักงาน A', true)).toBe(staff)
-  })
-})
-
 describe('permissions', () => {
   const input = { sku: 'MED-001', lot: 'L001C', expiry: '2028-02-28', qty: 1 }
 
@@ -226,13 +179,6 @@ describe('permissions', () => {
     expect(receive(seed(), { ...input, actor: 'พนักงาน A' }, '10:00').ok).toBe(true)
     expect(receive(seed(), { ...input, actor: 'พนักงาน B' }, '10:00').ok).toBe(false)
     expect(issue(seed(), { sku: 'MED-001', qty: 1, actor: 'พนักงาน B' }, '10:00').ok).toBe(true)
-  })
-
-  it('never makes an issue-only user an alert recipient', () => {
-    const state = seed()
-    expect(setRecipient(state, 'พนักงาน B', true)).toBe(state)
-    const added = setRecipient(state, 'พนักงาน A', true)
-    expect(setRole(added, 'พนักงาน A', 'issuer').recipients).toEqual([OWNER])
   })
 
   it('lets only the owner assign roles and keeps the owner role fixed', () => {
@@ -252,7 +198,7 @@ describe('write-off', () => {
     expect(lotQty(after, 'L011A')).toBe(0)
     expect(after.history.at(-1)).toMatchObject({ type: 'expired', lot: 'L011A', qty: 5, actor: OWNER })
     expect(issuedRows(after, '2026-11-29', '2026-11-29')).toEqual([])
-    expect(runDailyRound(after).sent[0].expired.total).toBe(0)
+    expect(expiryRows(after).filter((r) => r.tier === 'expired')).toEqual([])
     expect(writeOffExpired(after, input, '10:01').ok).toBe(false)
   })
 

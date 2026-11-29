@@ -31,7 +31,7 @@ export function LotBadge({ expiry }: { expiry: string }) {
 export function Disclaimer() {
   return (
     <p className="disclaimer">
-      <strong>ต้นแบบ (MVP)</strong> ข้อมูลเก็บในเครื่องนี้เท่านั้น ยังไม่พร้อมใช้งานจริงในโรงพยาบาล · แชตในแอปเป็นการจำลอง
+      <strong>ต้นแบบ (MVP)</strong> ข้อมูลเก็บในเครื่องนี้เท่านั้น ยังไม่พร้อมใช้งานจริงในโรงพยาบาล
     </p>
   )
 }

@@ -10,9 +10,9 @@ export function roleOf(state: State, name: string | null): Role {
   return name && state.roles[name] === 'manager' ? 'manager' : 'issuer'
 }
 
-/** May receive stock, read reports, remove expired lots and get alerts. */
+/** May receive stock, read reports, remove expired lots. */
 export const isStockStaff = (state: State, name: string | null = state.currentUser) =>
   roleOf(state, name) !== 'issuer'
 
-/** May assign roles and choose alert recipients. */
+/** May assign roles. */
 export const canManageUsers = (state: State) => roleOf(state, state.currentUser) === 'owner'

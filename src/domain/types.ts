@@ -45,24 +45,6 @@ export type ExpiryItem = {
   qty: number
 }
 
-/** First items of a summary section, plus how many matched in total. */
-export type Section<T> = { items: T[]; total: number }
-
-export type MessageBody = {
-  kind: 'daily'
-  low: Section<LowItem>
-  near: Section<ExpiryItem>
-  expired: Section<ExpiryItem>
-}
-
-export type Message = MessageBody & {
-  id: string
-  date: string
-  time: string
-  /** Recipients are fixed at send time. */
-  recipients: string[]
-}
-
 /** The level the owner assigns to other users. The owner's own role is fixed. */
 export type StaffRole = 'manager' | 'issuer'
 
@@ -73,10 +55,8 @@ export type State = {
   currentUser: string | null
   /** Users without an entry are issue-only. */
   roles: Record<string, StaffRole>
-  recipients: string[]
   lots: Lot[]
   history: Tx[]
-  messages: Message[]
 }
 
 export type Result = { ok: true; state: State } | { ok: false; error: string }

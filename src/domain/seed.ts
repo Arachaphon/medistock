@@ -89,9 +89,7 @@ export function createSeedState(): State {
     users: [...DEFAULT_USERS],
     currentUser: null,
     roles: { 'พนักงาน A': 'manager', 'พนักงาน B': 'issuer' },
-    recipients: [OWNER],
     lots: SEED_LOTS.map((l) => ({ ...l })),
     history: SEED_HISTORY.map((t) => ({ ...t })),
-    messages: [],
   }
 }

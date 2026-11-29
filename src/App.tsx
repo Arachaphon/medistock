@@ -1,9 +1,6 @@
 import { useEffect, useState } from 'react'
-import ChatScreen from './components/ChatScreen.tsx'
 import { Disclaimer } from './components/common.tsx'
-import RichMenu from './components/RichMenu.tsx'
 import UserPicker from './components/UserPicker.tsx'
-import { runDailyRound } from './domain/alerts.ts'
 import { APP_DATE } from './domain/date.ts'
 import { parseDeepLink, type Tab } from './domain/deeplink.ts'
 import { canManageUsers, isStockStaff } from './domain/permissions.ts'
@@ -24,8 +21,6 @@ const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'settings', label: 'ตั้งค่า', icon: 'M4 6h10m4 0h2M4 12h2m4 0h10M4 18h12m4 0h0M16 4v4M8 10v4M18 16v4' },
 ]
 
-const MENU_TABS = TABS.filter((t) => t.id === 'receive' || t.id === 'issue' || t.id === 'report')
-
 function canOpen(state: State, tab: Tab): boolean {
   if (tab === 'settings') return canManageUsers(state)
   if (tab === 'receive' || tab === 'report') return isStockStaff(state)
@@ -37,7 +32,6 @@ export default function App() {
   const [deepLink] = useState(() => parseDeepLink(window.location.search))
   const [tab, setTab] = useState<Tab>(deepLink.tab ?? 'stock')
   const [reportSection, setReportSection] = useState(deepLink.section)
-  const [chatOpen, setChatOpen] = useState(false)
   const [pickerOpen, setPickerOpen] = useState(false)
   const [toast, setToast] = useState<{ text: string; key: number } | null>(null)
 
@@ -56,103 +50,66 @@ export default function App() {
   const openTab = (next: Tab, section?: SectionId) => {
     setTab(next)
     setReportSection(section)
-    setChatOpen(false)
-  }
-
-  const dailyRound = () => {
-    const result = runDailyRound(state)
-    setState(result.state)
-    notify(result.note)
+    window.scrollTo(0, 0)
   }
 
   const pageProps = { state, setState, notify }
 
   return (
-    <div className="stage">
-      <aside className="demo-panel" aria-label="ปุ่มช่วย Demo">
-        <h1>
-          <img className="demo-logo" src="/logo.png" alt="MediStock" />
-        </h1>
-        <p>แชตจำลอง · วันที่ในแอป {APP_DATE}</p>
-        <button className="btn primary" onClick={dailyRound}>
-          จำลองรอบ 08:00
+    <div className="app">
+      <header className="topbar">
+        <img className="topbar-logo" src="/logo-icon.png" alt="MediStock" />
+        {/* One menu for both sizes: in the top bar on wide screens, pinned to the bottom on phones. */}
+        <nav className="main-nav">
+          {TABS.filter((t) => canOpen(state, t.id)).map((t) => (
+            <button key={t.id} className={activeTab === t.id ? 'active' : ''} onClick={() => openTab(t.id)}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d={t.icon} />
+              </svg>
+              {t.label}
+            </button>
+          ))}
+        </nav>
+        <span className="app-date">วันที่ในแอป {APP_DATE}</span>
+        <button className="user-chip" onClick={() => setPickerOpen(true)}>
+          <span className="avatar">{state.currentUser?.slice(0, 1) ?? '?'}</span>
+          <span>
+            <small>ผู้ใช้</small>
+            {state.currentUser ?? 'เลือกชื่อ'}
+          </span>
         </button>
-      </aside>
+      </header>
 
-      <main className="phone">
-        {chatOpen ? (
-          <ChatScreen
-            state={state}
-            onClose={() => setChatOpen(false)}
-            onOpenReport={(section) => openTab('report', section)}
-            menu={
-              <RichMenu
-                items={MENU_TABS.filter((t) => canOpen(state, t.id))}
-                onEnter={() => openTab('stock')}
-                onSelect={(id) => openTab(id)}
-              />
-            }
-          />
-        ) : (
+      <main className="screen" data-tab={activeTab} key={activeTab}>
+        {activeTab === 'stock' && (
           <>
-            <header className="topbar">
-              <img className="topbar-logo" src="/logo-icon.png" alt="MediStock" />
-              <button className="user-chip" onClick={() => setPickerOpen(true)}>
-                <span className="avatar">{state.currentUser?.slice(0, 1) ?? '?'}</span>
-                <span>
-                  <small>ผู้ใช้</small>
-                  {state.currentUser ?? 'เลือกชื่อ'}
-                </span>
-              </button>
-              <button className="chat-button" onClick={() => setChatOpen(true)}>
-                แชต LINE (จำลอง)
-              </button>
-            </header>
-
-            <div className="screen" key={activeTab}>
-              {activeTab === 'stock' && (
-                <>
-                  <Disclaimer />
-                  <StockPage {...pageProps} />
-                </>
-              )}
-              {activeTab === 'receive' && <ReceivePage {...pageProps} />}
-              {activeTab === 'issue' && <IssuePage {...pageProps} />}
-              {activeTab === 'report' && <ReportPage {...pageProps} initialSection={reportSection} />}
-              {activeTab === 'settings' && <SettingsPage {...pageProps} />}
-            </div>
-
-            <nav className="bottom-nav">
-              {TABS.filter((t) => canOpen(state, t.id)).map((t) => (
-                <button key={t.id} className={activeTab === t.id ? 'active' : ''} onClick={() => openTab(t.id)}>
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d={t.icon} />
-                  </svg>
-                  {t.label}
-                </button>
-              ))}
-            </nav>
+            <Disclaimer />
+            <StockPage {...pageProps} />
           </>
         )}
-
-        {toast && (
-          <div className="toast" role="status" key={toast.key}>
-            {toast.text}
-          </div>
-        )}
-
-        {(pickerOpen || !state.currentUser) && (
-          <UserPicker
-            users={state.users}
-            current={state.currentUser}
-            onClose={() => setPickerOpen(false)}
-            onChoose={(name) => {
-              setState((s) => chooseUser(s, name))
-              setPickerOpen(false)
-            }}
-          />
-        )}
+        {activeTab === 'receive' && <ReceivePage {...pageProps} />}
+        {activeTab === 'issue' && <IssuePage {...pageProps} />}
+        {activeTab === 'report' && <ReportPage {...pageProps} initialSection={reportSection} />}
+        {activeTab === 'settings' && <SettingsPage {...pageProps} />}
       </main>
+
+      {toast && (
+        <div className="toast" role="status" key={toast.key}>
+          {toast.text}
+        </div>
+      )}
+
+      {(pickerOpen || !state.currentUser) && (
+        <UserPicker
+          users={state.users}
+          current={state.currentUser}
+          onClose={() => setPickerOpen(false)}
+          onChoose={(name) => {
+            setState((s) => chooseUser(s, name))
+            setPickerOpen(false)
+          }}
+        />
+      )}
     </div>
   )
 }

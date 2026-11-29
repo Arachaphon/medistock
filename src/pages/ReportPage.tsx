@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { Alert, Badge, LotBadge, SkuBadges } from '../components/common.tsx'
+import SendExpiryButton from '../components/SendExpiryButton.tsx'
 import WriteOffButton from '../components/WriteOffButton.tsx'
 import { APP_DATE } from '../domain/date.ts'
 import {
@@ -207,6 +208,8 @@ export default function ReportPage({ initialSection = 'stock', ...page }: PagePr
           )}
         />
       )}
+
+      {section === 'expiry' && <SendExpiryButton items={expiryRows(state)} />}
 
       {section === 'expiry' &&
         TIERS.map((tier) => (
