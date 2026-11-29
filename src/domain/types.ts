@@ -49,7 +49,7 @@ export type ExpiryItem = {
 export type StaffRole = 'manager' | 'issuer'
 
 export type State = {
-  version: 4
+  version: 5
   skus: Sku[]
   users: string[]
   currentUser: string | null

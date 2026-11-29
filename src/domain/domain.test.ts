@@ -100,7 +100,7 @@ describe('issue', () => {
     const after = take(seed(), 'MED-005', 50)
     expect(lotQty(after, 'L005B')).toBe(0)
     expect(lotQty(after, 'L005A')).toBe(50)
-    expect(after.history).toHaveLength(8)
+    expect(after.history).toHaveLength(13)
   })
 
   it('#10 blocks a lot that is not recommended', () => {
@@ -118,8 +118,8 @@ describe('issue', () => {
     let state = seed()
     const expected = new Map(SKUS.map((s) => [s.code, totalQty(state, s.code)]))
     const moves: [string, number][] = [
-      ['MED-001', -16], ['MED-002', -41], ['MED-004', 3], ['MED-005', -70], ['MED-006', -13],
-      ['MED-007', 8], ['MED-009', -18], ['MED-010', -1], ['MED-014', 8], ['MED-001', 4],
+      ['MED-001', -16], ['MED-002', -41], ['MED-011', 3], ['MED-005', -70], ['MED-002', -13],
+      ['MED-009', 8], ['MED-009', -18], ['MED-011', -1], ['MED-005', 8], ['MED-001', 4],
     ]
     for (const [sku, delta] of moves) {
       state =
@@ -146,13 +146,11 @@ describe('status', () => {
 
   it('#29 labels the seeded SKUs', () => {
     const labels = (sku: string) => skuStatuses(seed(), sku)
-    expect(labels('MED-011')).toEqual(['expired'])
-    expect(labels('MED-009')).toEqual(['near', 'low'])
-    expect(labels('MED-006')).toEqual(['near'])
-    expect(labels('MED-010')).toEqual(['near'])
-    expect(labels('MED-003')).toEqual(['low'])
-    expect(labels('MED-014')).toEqual(['low'])
     expect(labels('MED-001')).toEqual([])
+    expect(labels('MED-002')).toEqual(['near'])
+    expect(labels('MED-005')).toEqual(['near'])
+    expect(labels('MED-009')).toEqual(['near', 'low'])
+    expect(labels('MED-011')).toEqual(['expired'])
   })
 
   it('treats a quantity equal to the reorder point as normal', () => {
@@ -224,25 +222,27 @@ describe('deep link', () => {
 
 describe('report', () => {
   it('#20 removes a SKU from low stock after receiving enough', () => {
-    expect(lowRows(seed()).map((r) => r.sku)).toEqual(['MED-003', 'MED-009', 'MED-014'])
-    const after = put(seed(), 'MED-014', 'L014A', '2027-04-30', 8)
-    expect(lowRows(after).map((r) => r.sku)).toEqual(['MED-003', 'MED-009'])
+    expect(lowRows(seed()).map((r) => r.sku)).toEqual(['MED-009'])
+    const after = put(seed(), 'MED-009', 'L009B', '2027-10-31', 22)
+    expect(lowRows(after)).toEqual([])
   })
 
   it('#21 groups near-expiry lots', () => {
     expect(expiryRows(seed()).map((r) => [r.lot, r.tier])).toEqual([
-      ['L006A', '0-30'],
+      ['L002A', '0-30'],
+      ['L002B', '0-30'],
+      ['L005B', '61-90'],
       ['L009A', '31-60'],
-      ['L010A', '61-90'],
       ['L011A', 'expired'],
     ])
   })
 
   it('#23 pages by 10 and sorts both ways', () => {
-    const rows = sortRows(stockRows(seed()), 'qty', 'desc')
-    expect(rows[0].qty).toBeGreaterThanOrEqual(rows[1].qty)
+    const stock = sortRows(stockRows(seed()), 'qty', 'desc')
+    expect(stock[0].qty).toBeGreaterThanOrEqual(stock[1].qty)
+    const rows = issuedRows(seed(), '2026-11-18', '2026-11-28')
     expect(paginate(rows, 1).rows).toHaveLength(10)
-    expect(paginate(rows, 2).rows).toHaveLength(5)
+    expect(paginate(rows, 2).rows).toHaveLength(1)
     expect(paginate(rows, 9).page).toBe(2)
   })
 
@@ -257,7 +257,7 @@ describe('report', () => {
 
 describe('qr', () => {
   it('round-trips every sticker', () => {
-    expect(QR_SET).toHaveLength(23)
+    expect(QR_SET).toHaveLength(11)
     for (const data of QR_SET) expect(parseQr(formatQr(data))).toEqual(data)
   })
 
